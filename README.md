@@ -1,8 +1,39 @@
-# Raspberry Pi 5 ROV FastAPI Server
+<p align="center">
+  <img src="assets/rov-commander-banner.svg" alt="ROV Commander Raspberry Pi FastAPI Server banner" width="100%">
+</p>
 
-Professional Raspberry Pi-side control server for a surveillance ROV. The project exposes a FastAPI API for a mobile app or browser dashboard, controls a two-wheel L298N motor driver, streams live MJPEG video from the Raspberry Pi camera, reads three HC-SR04 sonar sensors, and receives water/soil sensor data from an Arduino over USB serial.
+<h1 align="center">ROV Commander</h1>
 
-The server starts in manual mode by default. Autopilot mode uses the sonar sensors to move forward, correct around side obstacles, reverse when blocked, and turn toward the clearer path.
+<p align="center">
+  Raspberry Pi 5 FastAPI control server for an ROV with live camera streaming, sonar autopilot, motor control, and Arduino sensor integration.
+</p>
+
+<p align="center">
+  <a href="#api-reference">API Reference</a>
+  |
+  <a href="#project-architecture">Architecture</a>
+  |
+  <a href="#installation">Installation</a>
+  |
+  <a href="https://github.com/Azrul16/ROV-Commander-Flutter-App">Flutter App</a>
+</p>
+
+<p align="center">
+  <img alt="Python" src="https://img.shields.io/badge/Python-3.x-3776AB?style=for-the-badge&logo=python&logoColor=white">
+  <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-Control_API-009688?style=for-the-badge&logo=fastapi&logoColor=white">
+  <img alt="Raspberry Pi" src="https://img.shields.io/badge/Raspberry_Pi-5-C51A4A?style=for-the-badge&logo=raspberrypi&logoColor=white">
+  <img alt="Flutter companion app" src="https://img.shields.io/badge/Flutter-Companion_App-02569B?style=for-the-badge&logo=flutter&logoColor=white">
+</p>
+
+## Overview
+
+ROV Commander is a complete Raspberry Pi-side control server for a surveillance ROV. This repository contains the backend that runs on the Raspberry Pi and exposes the API consumed by the companion Flutter mobile application:
+
+[Azrul16/ROV-Commander-Flutter-App](https://github.com/Azrul16/ROV-Commander-Flutter-App)
+
+The backend controls a two-wheel L298N motor driver, streams live MJPEG video from the Raspberry Pi camera, reads three HC-SR04 sonar sensors, and receives water/soil sensor data from an Arduino over USB serial.
+
+The server starts in manual mode by default. Autopilot mode uses sonar readings to move forward, correct around side obstacles, reverse when blocked, and turn toward the clearer path.
 
 ## Features
 
@@ -17,6 +48,22 @@ The server starts in manual mode by default. Autopilot mode uses the sonar senso
 - Swagger UI at `/docs`
 - systemd service for Raspberry Pi autostart
 
+## System Diagram
+
+```text
+Flutter Mobile App
+        |
+        | HTTP + MJPEG stream
+        v
+ROV Commander FastAPI Server
+        |
+        |-- MotorController -> L298N -> DC motors
+        |-- SonarService -> 3x HC-SR04 sensors
+        |-- CameraService -> Picamera2 -> /video stream
+        |-- ArduinoService -> USB serial -> water and soil sensors
+        `-- AutopilotController -> sonar-based movement decisions
+```
+
 ## Project Architecture
 
 ```text
@@ -27,6 +74,8 @@ rov_raspberry_pi_project/
 |-- schemas.py
 |-- shared_state.py
 |-- requirements.txt
+|-- assets/
+|   `-- rov-commander-banner.svg
 |-- arduino/
 |   `-- rov_sensors.ino
 |-- controllers/
@@ -54,6 +103,7 @@ rov_raspberry_pi_project/
 | `config.py` | GPIO pins, speed settings, sonar thresholds, camera settings, Arduino serial settings |
 | `schemas.py` | Pydantic request models for mode and movement commands |
 | `shared_state.py` | Thread-safe shared state for vehicle, sonar, Arduino, and camera data |
+| `assets/rov-commander-banner.svg` | README banner artwork for ROV Commander branding |
 | `controllers/motor_controller.py` | L298N motor control, movement commands, emergency lock behavior |
 | `controllers/autopilot_controller.py` | Background autopilot loop and obstacle-avoidance decisions |
 | `services/sonar_service.py` | HC-SR04 scanning, filtering, obstacle detection, shared sonar state updates |
@@ -62,6 +112,22 @@ rov_raspberry_pi_project/
 | `arduino/rov_sensors.ino` | Arduino sketch for water and soil sensor readings |
 | `systemd/rov-server.service` | Production autostart service for Raspberry Pi OS |
 | `tests/` | Hardware test scripts for motors, sonar sensors, and Arduino serial input |
+
+## Companion Flutter App
+
+This Raspberry Pi backend is designed to work with the ROV Commander Flutter mobile app:
+
+```text
+https://github.com/Azrul16/ROV-Commander-Flutter-App
+```
+
+The Flutter app should use this server's base URL, for example:
+
+```text
+http://192.168.1.193:8000
+```
+
+The mobile app can use `/status` for dashboard polling, `/control` for manual movement, `/mode` for manual/autopilot switching, `/video` for the live camera stream, and the emergency endpoints for safety control.
 
 ## Hardware
 
